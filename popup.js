@@ -231,16 +231,14 @@ async function toggleGroupCollapsed(groupId) {
 }
 
 async function deleteTabGroup(groupId) {
-  if (confirm('Are you sure you want to delete this tab group? This will close all tabs in the group.')) {
-    try {
-      const tabs = await chrome.tabs.query({ groupId: groupId });
-      const tabIds = tabs.map(tab => tab.id);
-      await chrome.tabs.remove(tabIds);
-      await loadTabGroups(); // Refresh the display
-    } catch (error) {
-      console.error('Error deleting tab group:', error);
-      alert('Error deleting tab group. Please try again.');
-    }
+  try {
+    const tabs = await chrome.tabs.query({ groupId: groupId });
+    const tabIds = tabs.map(tab => tab.id);
+    await chrome.tabs.remove(tabIds);
+    await loadTabGroups(); // Refresh the display
+  } catch (error) {
+    console.error('Error deleting tab group:', error);
+    alert('Error deleting tab group. Please try again.');
   }
 }
 
@@ -262,3 +260,52 @@ async function switchToTab(tabId) {
     console.error('Error switching to tab:', error);
   }
 }
+
+// Debug function to get all tab groups and log them
+async function debugAllTabGroups() {
+  try {
+    console.log('=== TAB GROUPS DEBUG ===');
+    
+    // Get all tabs across all windows
+    const allTabs = await chrome.tabs.query({});
+    console.log('All tabs:', allTabs.length, allTabs);
+    
+    // Get all tab groups across all windows
+    const allTabGroups = await chrome.tabGroups.query({});
+    console.log('All tab groups:', allTabGroups.length, allTabGroups);
+    
+    // Group tabs by their groupId
+    const tabsByGroup = {};
+    allTabs.forEach(tab => {
+      if (tab.groupId !== chrome.tabGroups.TAB_GROUP_ID_NONE) {
+        if (!tabsByGroup[tab.groupId]) {
+          tabsByGroup[tab.groupId] = [];
+        }
+        tabsByGroup[tab.groupId].push(tab);
+      }
+    });
+    
+    console.log('Tabs grouped by groupId:', tabsByGroup);
+    
+    // Log detailed info for each group
+    allTabGroups.forEach(group => {
+      const groupTabs = tabsByGroup[group.id] || [];
+      console.log(`Group "${group.title}" (ID: ${group.id}):`, {
+        ...group,
+        tabs: groupTabs
+      });
+    });
+    
+    console.log('=== END DEBUG ===');
+  } catch (error) {
+    console.error('Error in debugAllTabGroups:', error);
+  }
+}
+
+// Add keyboard shortcut listener for debugging (Ctrl+Shift+D or Cmd+Shift+D)
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'D') {
+    e.preventDefault();
+    debugAllTabGroups();
+  }
+});
