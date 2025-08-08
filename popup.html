@@ -5,7 +5,6 @@
   <style>
     body {
       width: 320px;
-      min-height: 240px;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
       margin: 0;
       padding: 0;
@@ -13,6 +12,8 @@
       font-size: 13px;
       line-height: 1.2;
       -webkit-font-smoothing: antialiased;
+      border-radius: 12px;
+      overflow: hidden;
     }
     
     .header {
@@ -42,7 +43,7 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-      padding-bottom: 8px;
+      padding-bottom: 12px;
     }
     
     .no-groups {
@@ -56,7 +57,7 @@
     .tab-group {
       background: #ffffff;
       border-radius: 12px;
-      margin: 8px 12px;
+      margin: 4px 8px;
       overflow: hidden;
       box-shadow: 0 2px 8px rgba(102, 126, 234, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
       border: 0.5px solid rgba(102, 126, 234, 0.1);
@@ -82,15 +83,15 @@
     }
     
     .tab-group:first-child {
-      margin-top: 12px;
+      margin-top: 8px;
     }
     
     .tab-group:last-child {
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
     
     .group-header {
-      padding: 14px 16px;
+      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -327,7 +328,7 @@
     }
     
     .tab-item {
-      padding: 12px 20px;
+      padding: 8px 16px;
       display: flex;
       align-items: center;
       gap: 10px;
