@@ -70,6 +70,17 @@
       border-color: rgba(102, 126, 234, 0.2);
     }
     
+    .tab-group:not(.collapsed) {
+      background: linear-gradient(135deg, #e6ecff 0%, #f0f4ff 100%);
+      border-color: rgba(102, 126, 234, 0.4);
+      box-shadow: 0 4px 16px rgba(102, 126, 234, 0.25), 0 2px 8px rgba(102, 126, 234, 0.15);
+    }
+    
+    .tab-group:not(.collapsed):hover {
+      box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3), 0 4px 16px rgba(102, 126, 234, 0.2);
+      border-color: rgba(102, 126, 234, 0.5);
+    }
+    
     .tab-group:first-child {
       margin-top: 12px;
     }
@@ -96,6 +107,19 @@
     
     .group-header:active {
       background: linear-gradient(135deg, #e8ecff 0%, #e9ecef 100%);
+    }
+    
+    .tab-group:not(.collapsed) .group-header {
+      background: linear-gradient(135deg, #d4d8ff 0%, #e6ecff 100%);
+      border-bottom-color: rgba(102, 126, 234, 0.25);
+    }
+    
+    .tab-group:not(.collapsed) .group-header:hover {
+      background: linear-gradient(135deg, #c2c8ff 0%, #d4d8ff 100%);
+    }
+    
+    .tab-group:not(.collapsed) .group-header:active {
+      background: linear-gradient(135deg, #b0b7ff 0%, #c2c8ff 100%);
     }
     
     .collapsed .group-header {
@@ -133,15 +157,39 @@
     
     .expand-icon {
       color: #86868b;
-      font-size: 10px;
+      font-size: 12px;
       transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       transform-origin: center;
       margin-right: 8px;
       flex-shrink: 0;
+      cursor: pointer;
+      padding: 2px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+    }
+    
+    .expand-icon:hover {
+      background: rgba(102, 126, 234, 0.1);
+      color: #667eea;
     }
     
     .collapsed .expand-icon {
-      transform: rotate(-90deg);
+      transform: rotate(0deg);
+    }
+    
+    .tab-group:not(.collapsed) .expand-icon {
+      transform: rotate(90deg);
+      color: #4c51bf;
+      background: rgba(102, 126, 234, 0.3);
+    }
+    
+    .tab-group:not(.collapsed) .expand-icon:hover {
+      background: rgba(102, 126, 234, 0.4);
+      color: #3730a3;
     }
     
     .group-title {
@@ -155,21 +203,41 @@
       letter-spacing: -0.01em;
     }
     
+    .tab-group:not(.collapsed) .group-title {
+      color: #3730a3;
+      font-weight: 700;
+    }
+    
     .group-count {
       font-size: 11px;
       color: #86868b;
       font-weight: 400;
-      margin-left: auto;
       margin-right: 8px;
+      background: rgba(102, 126, 234, 0.1);
+      padding: 2px 6px;
+      border-radius: 10px;
+      min-width: 16px;
+      text-align: center;
+      transition: all 0.15s ease-out;
+    }
+    
+    .tab-group:not(.collapsed) .group-count {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(102, 126, 234, 0.3);
     }
     
     .group-actions {
-      display: none;
+      display: flex;
       gap: 4px;
+      margin-left: auto;
+      opacity: 0;
+      transition: opacity 0.15s ease-out;
     }
     
     .group-header:hover .group-actions {
-      display: flex;
+      opacity: 1;
     }
     
     .btn {
@@ -192,9 +260,35 @@
       box-shadow: 0 2px 6px rgba(102, 126, 234, 0.4);
     }
     
+    .btn-expand {
+      background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+      box-shadow: 0 1px 3px rgba(72, 187, 120, 0.3);
+      padding: 4px 6px;
+      min-width: 24px;
+    }
+    
+    .btn-expand:hover {
+      background: linear-gradient(135deg, #38a169 0%, #2f855a 100%);
+      box-shadow: 0 2px 6px rgba(72, 187, 120, 0.4);
+    }
+    
+    .btn-collapse {
+      background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+      box-shadow: 0 1px 3px rgba(237, 137, 54, 0.3);
+      padding: 4px 6px;
+      min-width: 24px;
+    }
+    
+    .btn-collapse:hover {
+      background: linear-gradient(135deg, #dd6b20 0%, #c05621 100%);
+      box-shadow: 0 2px 6px rgba(237, 137, 54, 0.4);
+    }
+    
     .btn-danger {
       background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
       box-shadow: 0 1px 3px rgba(245, 101, 101, 0.3);
+      padding: 4px 6px;
+      min-width: 24px;
     }
     
     .btn-danger:hover {
@@ -210,6 +304,11 @@
       border-bottom-left-radius: 12px;
       border-bottom-right-radius: 12px;
       border-top: 1px solid rgba(102, 126, 234, 0.08);
+    }
+    
+    .tab-group:not(.collapsed) .tabs-list {
+      background: linear-gradient(135deg, #d4d8ff 0%, #e6ecff 100%);
+      border-top-color: rgba(102, 126, 234, 0.3);
     }
     
     .tab-item {
@@ -240,6 +339,17 @@
       background: linear-gradient(135deg, #f0f4ff 0%, #e6f3ff 100%);
       box-shadow: 0 2px 8px rgba(102, 126, 234, 0.08);
       border-color: rgba(102, 126, 234, 0.1);
+    }
+    
+    .tab-group:not(.collapsed) .tab-item {
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+      border: 0.5px solid rgba(102, 126, 234, 0.15);
+    }
+    
+    .tab-group:not(.collapsed) .tab-item:hover {
+      background: linear-gradient(135deg, #e8ecff 0%, #d4d8ff 100%);
+      box-shadow: 0 3px 12px rgba(102, 126, 234, 0.15);
+      border-color: rgba(102, 126, 234, 0.3);
     }
     
     .tab-item:active {

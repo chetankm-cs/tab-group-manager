@@ -53,8 +53,8 @@ function createTabGroupElement(group, tabs) {
   const headerEl = document.createElement('div');
   headerEl.className = 'group-header';
   headerEl.addEventListener('click', (e) => {
-    if (!e.target.closest('.group-actions')) {
-      toggleGroup(group.id);
+    if (!e.target.closest('.group-actions') && !e.target.closest('.expand-icon')) {
+      toggleGroupCollapsed(group.id);
     }
   });
   
@@ -65,10 +65,6 @@ function createTabGroupElement(group, tabs) {
   colorIndicatorEl.className = 'group-color-indicator';
   colorIndicatorEl.style.backgroundColor = group.color || '#007AFF';
   
-  const expandIconEl = document.createElement('div');
-  expandIconEl.className = 'expand-icon';
-  expandIconEl.textContent = '▼';
-  
   const titleEl = document.createElement('div');
   titleEl.className = 'group-title';
   titleEl.textContent = group.title || 'Untitled Group';
@@ -77,34 +73,46 @@ function createTabGroupElement(group, tabs) {
   countEl.className = 'group-count';
   countEl.textContent = `${tabs.length}`;
   
+  const expandIconEl = document.createElement('div');
+  expandIconEl.className = 'expand-icon';
+  expandIconEl.innerHTML = '▶';
+  expandIconEl.title = group.collapsed ? 'Expand group' : 'Collapse group';
+  expandIconEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleGroupCollapsed(group.id);
+  });
+  
   const actionsEl = document.createElement('div');
   actionsEl.className = 'group-actions';
   
-  const collapseBtn = document.createElement('button');
-  collapseBtn.className = 'btn';
-  collapseBtn.textContent = group.collapsed ? 'Expand' : 'Collapse';
-  collapseBtn.addEventListener('click', (e) => {
+  // Add expand/collapse button
+  const toggleBtn = document.createElement('button');
+  toggleBtn.className = group.collapsed ? 'btn btn-expand' : 'btn btn-collapse';
+  toggleBtn.innerHTML = group.collapsed ? '▼' : '▲';
+  toggleBtn.title = group.collapsed ? 'Expand group' : 'Collapse group';
+  toggleBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     toggleGroupCollapsed(group.id);
   });
   
   const deleteGroupBtn = document.createElement('button');
   deleteGroupBtn.className = 'btn btn-danger';
-  deleteGroupBtn.textContent = 'Delete';
+  deleteGroupBtn.innerHTML = '🗑️';
+  deleteGroupBtn.title = 'Delete tab group';
   deleteGroupBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     deleteTabGroup(group.id);
   });
   
   titleSectionEl.appendChild(colorIndicatorEl);
-  titleSectionEl.appendChild(expandIconEl);
   titleSectionEl.appendChild(titleEl);
+  titleSectionEl.appendChild(countEl);
+  titleSectionEl.appendChild(expandIconEl);
   
-  actionsEl.appendChild(collapseBtn);
+  actionsEl.appendChild(toggleBtn);
   actionsEl.appendChild(deleteGroupBtn);
   
   headerEl.appendChild(titleSectionEl);
-  headerEl.appendChild(countEl);
   headerEl.appendChild(actionsEl);
   
   const tabsListEl = document.createElement('div');
@@ -168,11 +176,6 @@ function createTabElement(tab) {
   tabEl.appendChild(deleteBtn);
   
   return tabEl;
-}
-
-function toggleGroup(groupId) {
-  const groupEl = document.getElementById(`group-${groupId}`);
-  groupEl.classList.toggle('collapsed');
 }
 
 async function toggleGroupCollapsed(groupId) {
