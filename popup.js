@@ -54,7 +54,7 @@ function createTabGroupElement(group, tabs) {
   headerEl.className = 'group-header';
   headerEl.addEventListener('click', (e) => {
     if (!e.target.closest('.group-actions') && !e.target.closest('.expand-icon')) {
-      toggleGroupCollapsed(group.id);
+      toggleGroup(group.id);
     }
   });
   
@@ -79,7 +79,7 @@ function createTabGroupElement(group, tabs) {
   expandIconEl.title = group.collapsed ? 'Expand group' : 'Collapse group';
   expandIconEl.addEventListener('click', (e) => {
     e.stopPropagation();
-    toggleGroupCollapsed(group.id);
+    toggleGroup(group.id);
   });
   
   const actionsEl = document.createElement('div');
@@ -187,6 +187,21 @@ function createTabElement(tab) {
   tabEl.appendChild(deleteBtn);
   
   return tabEl;
+}
+
+function toggleGroup(groupId) {
+  const groupEl = document.getElementById(`group-${groupId}`);
+  const expandIcon = groupEl.querySelector('.expand-icon');
+  const isCollapsed = groupEl.classList.contains('collapsed');
+  
+  groupEl.classList.toggle('collapsed');
+  
+  // Update tooltip based on new state
+  if (isCollapsed) {
+    expandIcon.title = 'Collapse group';
+  } else {
+    expandIcon.title = 'Expand group';
+  }
 }
 
 async function toggleGroupCollapsed(groupId) {
