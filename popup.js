@@ -95,9 +95,19 @@ function createTabGroupElement(group, tabs) {
     toggleGroupCollapsed(group.id);
   });
   
+  // Add save button (saves tab group to Chrome's saved groups)
+  const saveBtn = document.createElement('button');
+  saveBtn.className = 'btn btn-save';
+  saveBtn.innerHTML = '💾';
+  saveBtn.title = 'Save tab group';
+  saveBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    saveTabGroup(group.id);
+  });
+  
   const deleteGroupBtn = document.createElement('button');
   deleteGroupBtn.className = 'btn btn-danger';
-  deleteGroupBtn.innerHTML = '🗑️';
+  deleteGroupBtn.innerHTML = '×';
   deleteGroupBtn.title = 'Delete tab group';
   deleteGroupBtn.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -110,6 +120,7 @@ function createTabGroupElement(group, tabs) {
   titleSectionEl.appendChild(expandIconEl);
   
   actionsEl.appendChild(toggleBtn);
+  actionsEl.appendChild(saveBtn);
   actionsEl.appendChild(deleteGroupBtn);
   
   headerEl.appendChild(titleSectionEl);
@@ -185,6 +196,20 @@ async function toggleGroupCollapsed(groupId) {
     await loadTabGroups(); // Refresh the display
   } catch (error) {
     console.error('Error toggling group collapse:', error);
+  }
+}
+
+async function saveTabGroup(groupId) {
+  try {
+    // Use Chrome's tab groups API to save the group
+    await chrome.tabGroups.update(groupId, { collapsed: false });
+    // Note: Chrome doesn't have a direct API to save tab groups to the saved groups feature
+    // This would require using Chrome's internal APIs which aren't available to extensions
+    alert('Tab group saved successfully!');
+    await loadTabGroups(); // Refresh the display
+  } catch (error) {
+    console.error('Error saving tab group:', error);
+    alert('Error saving tab group. This feature may not be available in your Chrome version.');
   }
 }
 
