@@ -55,10 +55,10 @@ function createTabGroupElement(group, tabs) {
     // Use Chrome tab group color for background with transparency
     groupEl.style.background = `linear-gradient(135deg, ${group.color || '#2d3748'}22, ${group.color || '#1a202c'}11)`;
   } else {
-    // Add pronounced border and strong glow matching the collapse button color (orange)
-    groupEl.style.borderColor = '#ed8936';
+    // Add pronounced border and strong glow matching the collapse button color (blue)
+    groupEl.style.borderColor = '#3182ce';
     groupEl.style.borderWidth = '2px';
-    groupEl.style.boxShadow = '0 0 20px rgba(237, 137, 54, 0.8), 0 0 40px rgba(237, 137, 54, 0.4), 0 0 60px rgba(237, 137, 54, 0.2), 0 2px 8px rgba(0, 0, 0, 0.3)';
+    groupEl.style.boxShadow = '0 0 20px rgba(49, 130, 206, 0.8), 0 0 40px rgba(49, 130, 206, 0.4), 0 0 60px rgba(49, 130, 206, 0.2), 0 2px 8px rgba(0, 0, 0, 0.3)';
     // Use Chrome tab group color for background with more opacity when expanded
     groupEl.style.background = `linear-gradient(135deg, ${group.color || '#2d3748'}44, ${group.color || '#1a202c'}22)`;
   }
