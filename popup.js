@@ -202,17 +202,9 @@ function createTabElement(tab) {
 
 function toggleGroup(groupId) {
   const groupEl = document.getElementById(`group-${groupId}`);
-  const expandIcon = groupEl.querySelector('.expand-icon');
   const isCollapsed = groupEl.classList.contains('collapsed');
   
   groupEl.classList.toggle('collapsed');
-  
-  // Update tooltip based on new state
-  if (isCollapsed) {
-    expandIcon.title = 'Collapse group';
-  } else {
-    expandIcon.title = 'Expand group';
-  }
 }
 
 async function toggleGroupCollapsed(groupId) {
