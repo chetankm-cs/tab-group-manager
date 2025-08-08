@@ -5,7 +5,8 @@
   "description": "Easily view and delete pages inside tab groups",
   "permissions": [
     "tabs",
-    "tabGroups"
+    "tabGroups",
+    "storage"
   ],
   "action": {
     "default_popup": "popup.html",
