@@ -53,7 +53,7 @@ function createTabGroupElement(group, tabs) {
   const headerEl = document.createElement('div');
   headerEl.className = 'group-header';
   headerEl.addEventListener('click', (e) => {
-    if (!e.target.closest('.group-actions') && !e.target.closest('.expand-icon')) {
+    if (!e.target.closest('.group-actions')) {
       toggleGroup(group.id);
     }
   });
@@ -72,15 +72,6 @@ function createTabGroupElement(group, tabs) {
   const countEl = document.createElement('div');
   countEl.className = 'group-count';
   countEl.textContent = `${tabs.length}`;
-  
-  const expandIconEl = document.createElement('div');
-  expandIconEl.className = 'expand-icon';
-  expandIconEl.innerHTML = '▶';
-  expandIconEl.title = group.collapsed ? 'Expand group' : 'Collapse group';
-  expandIconEl.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggleGroup(group.id);
-  });
   
   const actionsEl = document.createElement('div');
   actionsEl.className = 'group-actions';
@@ -117,7 +108,6 @@ function createTabGroupElement(group, tabs) {
   titleSectionEl.appendChild(colorIndicatorEl);
   titleSectionEl.appendChild(titleEl);
   titleSectionEl.appendChild(countEl);
-  titleSectionEl.appendChild(expandIconEl);
   
   actionsEl.appendChild(toggleBtn);
   actionsEl.appendChild(saveBtn);
