@@ -48,14 +48,14 @@ function createTabGroupElement(group, tabs) {
   
   if (group.collapsed) {
     groupEl.classList.add('collapsed');
-    // Add pronounced border and strong glow matching the expand button color (green)
-    groupEl.style.borderColor = '#48bb78';
-    groupEl.style.borderWidth = '2px';
-    groupEl.style.boxShadow = '0 0 20px rgba(72, 187, 120, 0.8), 0 0 40px rgba(72, 187, 120, 0.4), 0 0 60px rgba(72, 187, 120, 0.2), 0 2px 8px rgba(0, 0, 0, 0.3)';
+    // No special styling for collapsed state - keep it neutral
+    groupEl.style.borderColor = '#4a5568';
+    groupEl.style.borderWidth = '1px';
+    groupEl.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.2)';
     // Use Chrome tab group color for background with transparency
     groupEl.style.background = `linear-gradient(135deg, ${group.color || '#2d3748'}22, ${group.color || '#1a202c'}11)`;
   } else {
-    // Add pronounced border and strong glow matching the collapse button color (blue)
+    // Add pronounced border and strong glow for expanded state (blue)
     groupEl.style.borderColor = '#3182ce';
     groupEl.style.borderWidth = '2px';
     groupEl.style.boxShadow = '0 0 20px rgba(49, 130, 206, 0.8), 0 0 40px rgba(49, 130, 206, 0.4), 0 0 60px rgba(49, 130, 206, 0.2), 0 2px 8px rgba(0, 0, 0, 0.3)';
