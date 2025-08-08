@@ -128,8 +128,8 @@ function createTabGroupElement(group, tabs) {
   });
   
   titleSectionEl.appendChild(colorIndicatorEl);
-  titleSectionEl.appendChild(titleEl);
   titleSectionEl.appendChild(countEl);
+  titleSectionEl.appendChild(titleEl);
   
   actionsEl.appendChild(toggleBtn);
   actionsEl.appendChild(deleteGroupBtn);
