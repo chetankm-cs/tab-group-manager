@@ -68,6 +68,38 @@ function createTabGroupElement(group, tabs) {
   const titleEl = document.createElement('div');
   titleEl.className = 'group-title';
   titleEl.textContent = group.title || 'Untitled Group';
+  titleEl.contentEditable = true;
+  titleEl.title = 'Click to edit group name';
+  
+  // Handle title editing
+  titleEl.addEventListener('blur', async (e) => {
+    const newTitle = e.target.textContent.trim();
+    if (newTitle !== group.title && newTitle !== '') {
+      try {
+        await chrome.tabGroups.update(group.id, { title: newTitle });
+        group.title = newTitle; // Update local reference
+      } catch (error) {
+        console.error('Error updating group title:', error);
+        // Revert to original title on error
+        titleEl.textContent = group.title || 'Untitled Group';
+      }
+    }
+  });
+  
+  // Handle Enter key to save
+  titleEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      titleEl.blur(); // Trigger blur event to save
+    }
+    // Prevent header click when editing
+    e.stopPropagation();
+  });
+  
+  // Prevent header click when clicking on title
+  titleEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+  });
   
   const countEl = document.createElement('div');
   countEl.className = 'group-count';
