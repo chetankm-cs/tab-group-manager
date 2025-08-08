@@ -1,0 +1,219 @@
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadTabGroups();
+});
+
+async function loadTabGroups() {
+  try {
+    // Get all tabs in the current window
+    const tabs = await chrome.tabs.query({ currentWindow: true });
+    
+    // Get all tab groups in the current window
+    const tabGroups = await chrome.tabGroups.query({ windowId: chrome.windows.WINDOW_ID_CURRENT });
+    
+    displayTabGroups(tabs, tabGroups);
+  } catch (error) {
+    console.error('Error loading tab groups:', error);
+    document.getElementById('loading').textContent = 'Error loading tab groups';
+  }
+}
+
+function displayTabGroups(tabs, tabGroups) {
+  const loadingEl = document.getElementById('loading');
+  const contentEl = document.getElementById('content');
+  const tabGroupsEl = document.getElementById('tabGroups');
+  const noGroupsEl = document.getElementById('noGroups');
+  
+  loadingEl.style.display = 'none';
+  contentEl.style.display = 'block';
+  
+  if (tabGroups.length === 0) {
+    noGroupsEl.style.display = 'block';
+    return;
+  }
+  
+  // Clear existing content
+  tabGroupsEl.innerHTML = '';
+  
+  tabGroups.forEach(group => {
+    const groupTabs = tabs.filter(tab => tab.groupId === group.id);
+    const groupEl = createTabGroupElement(group, groupTabs);
+    tabGroupsEl.appendChild(groupEl);
+  });
+}
+
+function createTabGroupElement(group, tabs) {
+  const groupEl = document.createElement('div');
+  groupEl.className = 'tab-group';
+  groupEl.id = `group-${group.id}`;
+  
+  if (group.collapsed) {
+    groupEl.classList.add('collapsed');
+  }
+  
+  const headerEl = document.createElement('div');
+  headerEl.className = 'group-header';
+  headerEl.addEventListener('click', (e) => {
+    if (!e.target.closest('.group-actions')) {
+      toggleGroup(group.id);
+    }
+  });
+  
+  const titleSectionEl = document.createElement('div');
+  titleSectionEl.className = 'group-title-section';
+  
+  const colorIndicatorEl = document.createElement('div');
+  colorIndicatorEl.className = 'group-color-indicator';
+  colorIndicatorEl.style.backgroundColor = group.color || '#007AFF';
+  
+  const titleEl = document.createElement('div');
+  titleEl.className = 'group-title';
+  titleEl.textContent = group.title || 'Untitled Group';
+  
+  const countEl = document.createElement('div');
+  countEl.className = 'group-count';
+  countEl.textContent = `${tabs.length}`;
+  
+  const expandIconEl = document.createElement('div');
+  expandIconEl.className = 'expand-icon';
+  expandIconEl.textContent = '▼';
+  
+  const actionsEl = document.createElement('div');
+  actionsEl.className = 'group-actions';
+  
+  const collapseBtn = document.createElement('button');
+  collapseBtn.className = 'btn';
+  collapseBtn.textContent = group.collapsed ? 'Expand' : 'Collapse';
+  collapseBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleGroupCollapsed(group.id);
+  });
+  
+  const deleteGroupBtn = document.createElement('button');
+  deleteGroupBtn.className = 'btn btn-danger';
+  deleteGroupBtn.textContent = 'Delete';
+  deleteGroupBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    deleteTabGroup(group.id);
+  });
+  
+  titleSectionEl.appendChild(colorIndicatorEl);
+  titleSectionEl.appendChild(titleEl);
+  
+  actionsEl.appendChild(collapseBtn);
+  actionsEl.appendChild(deleteGroupBtn);
+  
+  headerEl.appendChild(titleSectionEl);
+  headerEl.appendChild(countEl);
+  headerEl.appendChild(expandIconEl);
+  headerEl.appendChild(actionsEl);
+  
+  const tabsListEl = document.createElement('div');
+  tabsListEl.className = 'tabs-list';
+  
+  tabs.forEach(tab => {
+    const tabEl = createTabElement(tab);
+    tabsListEl.appendChild(tabEl);
+  });
+  
+  groupEl.appendChild(headerEl);
+  groupEl.appendChild(tabsListEl);
+  
+  return groupEl;
+}
+
+function createTabElement(tab) {
+  const tabEl = document.createElement('div');
+  tabEl.className = 'tab-item';
+  tabEl.addEventListener('click', () => switchToTab(tab.id));
+  
+  const faviconEl = document.createElement('img');
+  faviconEl.className = 'tab-favicon';
+  faviconEl.src = tab.favIconUrl || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect fill="%23e5e5e7" width="24" height="24" rx="4"/><path fill="%23007AFF" d="M8 6h8a2 2 0 012 2v8a2 2 0 01-2 2H8a2 2 0 01-2-2V8a2 2 0 012-2z"/></svg>';
+  faviconEl.onerror = function() {
+    this.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect fill="%23e5e5e7" width="24" height="24" rx="4"/><path fill="%23007AFF" d="M8 6h8a2 2 0 012 2v8a2 2 0 01-2 2H8a2 2 0 01-2-2V8a2 2 0 012-2z"/></svg>';
+  };
+  
+  const tabInfoEl = document.createElement('div');
+  tabInfoEl.className = 'tab-info';
+  
+  const tabTitleEl = document.createElement('div');
+  tabTitleEl.className = 'tab-title';
+  tabTitleEl.textContent = tab.title || 'Untitled';
+  tabTitleEl.title = tab.title;
+  
+  const tabUrlEl = document.createElement('div');
+  tabUrlEl.className = 'tab-url';
+  try {
+    const url = new URL(tab.url);
+    tabUrlEl.textContent = url.hostname + url.pathname;
+  } catch {
+    tabUrlEl.textContent = tab.url;
+  }
+  tabUrlEl.title = tab.url;
+  
+  const deleteBtn = document.createElement('button');
+  deleteBtn.className = 'delete-tab';
+  deleteBtn.innerHTML = '×';
+  deleteBtn.title = 'Close tab';
+  deleteBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    deleteTab(tab.id);
+  });
+  
+  tabInfoEl.appendChild(tabTitleEl);
+  tabInfoEl.appendChild(tabUrlEl);
+  
+  tabEl.appendChild(faviconEl);
+  tabEl.appendChild(tabInfoEl);
+  tabEl.appendChild(deleteBtn);
+  
+  return tabEl;
+}
+
+function toggleGroup(groupId) {
+  const groupEl = document.getElementById(`group-${groupId}`);
+  groupEl.classList.toggle('collapsed');
+}
+
+async function toggleGroupCollapsed(groupId) {
+  try {
+    const group = await chrome.tabGroups.get(groupId);
+    await chrome.tabGroups.update(groupId, { collapsed: !group.collapsed });
+    await loadTabGroups(); // Refresh the display
+  } catch (error) {
+    console.error('Error toggling group collapse:', error);
+  }
+}
+
+async function deleteTabGroup(groupId) {
+  if (confirm('Are you sure you want to delete this tab group? This will close all tabs in the group.')) {
+    try {
+      const tabs = await chrome.tabs.query({ groupId: groupId });
+      const tabIds = tabs.map(tab => tab.id);
+      await chrome.tabs.remove(tabIds);
+      await loadTabGroups(); // Refresh the display
+    } catch (error) {
+      console.error('Error deleting tab group:', error);
+      alert('Error deleting tab group. Please try again.');
+    }
+  }
+}
+
+async function deleteTab(tabId) {
+  try {
+    await chrome.tabs.remove(tabId);
+    await loadTabGroups(); // Refresh the display
+  } catch (error) {
+    console.error('Error deleting tab:', error);
+    alert('Error deleting tab. Please try again.');
+  }
+}
+
+async function switchToTab(tabId) {
+  try {
+    await chrome.tabs.update(tabId, { active: true });
+    window.close(); // Close the popup
+  } catch (error) {
+    console.error('Error switching to tab:', error);
+  }
+}
